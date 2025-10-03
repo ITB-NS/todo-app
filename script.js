@@ -1,3 +1,4 @@
+const API_URL = "https://jsonplaceholder.typicode.com/todos";
 const STORAGE_KEY = "todo";
 
 let todos = [];
@@ -114,4 +115,36 @@ list.addEventListener("click", (e) => {
   save();
   render();
   input.focus();
+});
+
+// ----------API----------
+async function preloadFromAPI(){
+
+  setEmpty("読み込み中…");
+  try {
+    const res = await fetch(API_URL, { headers: { "Accept": "application/json" } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+
+    // 10件取り込み
+    const first5 = data.slice(0, 10).map(d => ({
+      id: uid(),
+      text: String(d.title || "").trim() || "(無題)",
+      completed: !!d.completed
+    }));
+
+    todos = first5;
+    save();
+    render();
+  } catch (err) {
+    console.error("初期データ取得に失敗:", err);
+    setEmpty("データの取得に失敗しました。時間をおいて再度お試しください。");
+    render();
+  }
+}
+
+window.addEventListener("DOMContentLoaded", async () => {
+  load();
+  render();
+  await preloadFromAPI();
 });
